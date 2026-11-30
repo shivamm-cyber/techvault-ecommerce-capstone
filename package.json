@@ -1,0 +1,29 @@
+{
+  "name": "techvault-ecommerce-capstone",
+  "version": "1.0.0",
+  "description": "Full-Stack E-Commerce Platform Capstone Project by SHIVAM (2501660042) for K.R. Mangalam University",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js",
+    "test": "node test/api_test.js"
+  },
+  "keywords": [
+    "capstone",
+    "ecommerce",
+    "fullstack",
+    "nodejs",
+    "express",
+    "jwt",
+    "rbac",
+    "rest-api"
+  ],
+  "author": "SHIVAM (Roll No: 2501660042) <2501660042@krmu.edu.in>",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3"
+  }
+}

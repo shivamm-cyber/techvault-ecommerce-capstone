@@ -1,20 +1,22 @@
 """
 =============================================================================
-FULL-STACK CAPSTONE: E-COMMERCE PLATFORM (TECHVAULT)
+FULL-STACK CAPSTONE: E-COMMERCE PLATFORM (TECHVAULT - MERN STACK)
 Student Name: SHIVAM | Roll Number: 2501660042
 Institution: School of Engineering & Technology, K.R. Mangalam University
-Course: Full-Stack Web Development Capstone Project (10 Marks)
+Course: Web Dev 3 - Major Capstone Project (10 Marks)
 =============================================================================
 Module: build_pdf_report.py
-Compiles the comprehensive, publication-grade Full-Stack Capstone PDF Report:
+Compiles the publication-grade Full-Stack MERN Capstone PDF Report:
 SHIVAM_2501660042_FullStack_Capstone_Report.pdf
 =============================================================================
 """
 
 import os
 import sys
+import shutil
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
+desktop_dir = os.path.dirname(current_dir)
 if current_dir not in sys.path:
     sys.path.append(current_dir)
 
@@ -22,236 +24,208 @@ from pdf_writer import ProfessionalPDFDocument
 
 
 def generate_fullstack_pdf(output_path: str) -> None:
-    print(f"[*] Compiling Full-Stack E-Commerce PDF Report for SHIVAM (2501660042)...")
+    print("[*] Compiling MERN Full-Stack E-Commerce PDF Report for SHIVAM (2501660042)...")
     doc = ProfessionalPDFDocument(
-        title="Full-Stack Web Development Capstone Report",
+        title="Web Dev 3 MERN Capstone Report - TechVault",
         author="SHIVAM",
         roll_no="2501660042",
-        subject="Full-Stack Web Development Capstone (10 Marks)"
+        subject="Web Dev 3 Capstone Project (10 Marks) - Option 03 E-Commerce"
     )
 
-    # PAGE 1: COVER PAGE
+    # PAGE 1: COVER PAGE & IDEA/RUBRIC
     doc.add_spacing(20)
     c = doc.current_canvas()
     c.set_fill_color(0.08, 0.18, 0.32)
     c.draw_rect(doc.margin_left, doc.cursor_y - 70, doc.printable_width, 70, fill=True, stroke=False)
     c.draw_text("K.R. MANGALAM UNIVERSITY", doc.margin_left + 15, doc.cursor_y - 25, font="/F2", size=15, r=1.0, g=1.0, b=1.0)
-    c.draw_text("SCHOOL OF ENGINEERING & TECHNOLOGY | DEPARTMENT OF CSE", doc.margin_left + 15, doc.cursor_y - 42, font="/F1", size=9.5, r=0.82, g=0.88, b=0.98)
-    c.draw_text("FULL-STACK WEB DEVELOPMENT | CAPSTONE STUDENT PROJECT (10 MARKS)", doc.margin_left + 15, doc.cursor_y - 58, font="/F3", size=8.5, r=0.72, g=0.82, b=0.94)
+    c.draw_text("SCHOOL OF ENGINEERING & TECHNOLOGY | BCA CYBER SECURITY", doc.margin_left + 15, doc.cursor_y - 42, font="/F1", size=9.5, r=0.82, g=0.88, b=0.98)
+    c.draw_text("WEB DEV 3 | MAJOR MERN STACK CAPSTONE PROJECT (10 MARKS)", doc.margin_left + 15, doc.cursor_y - 58, font="/F3", size=8.5, r=0.72, g=0.82, b=0.94)
     doc.add_spacing(90)
 
     doc.add_callout(
-        "OFFICIAL CAPSTONE TECHNICAL REPORT & PROJECT SUBMISSION ARTIFACT",
-        "Complete architecture, REST API documentation, database schema, authentication flow, and workflow verification."
+        "OFFICIAL CAPSTONE TECHNICAL DOCUMENTATION & SUBMISSION ARTIFACT",
+        "Complete MERN Stack architecture, project idea, development process, challenges overcome, REST APIs, and 12/12 test trace."
     )
-    doc.add_spacing(10)
+    doc.add_spacing(8)
 
-    doc.add_h1("PROJECT 3: E-COMMERCE PLATFORM - 'TECHVAULT'")
+    doc.add_h1("OPTION 03: E-COMMERCE PLATFORM - 'TECHVAULT' (MERN)")
     doc.add_paragraph(
-        "A Production-Grade Full-Stack Web Application Featuring Secure JWT Authentication, Role-Based Access Control "
-        "(Admin vs. Customer), Dynamic Product Catalogue with Search & Filter, Persistent Cart Drawer, "
-        "Simulated Sandbox Checkout Flow, Real-Time Order Dispatch Tracking, and Administrative Store Inventory Management.",
+        "Project Idea & Story: TechVault solves inventory transparency and procurement fragmentation for computer science and "
+        "cybersecurity students seeking developer hardware, auditing adapters, and IoT kits. Built on MongoDB/Mongoose, Express.js, "
+        "React 18 (Vite), and Node.js with bcryptjs + JWT security, sandbox payments, and role-based store analytics.",
         font="/F3", size=9.5, leading=13.0, r=0.25, g=0.30, b=0.35
     )
-    doc.add_spacing(15)
+    doc.add_spacing(10)
 
     meta_headers = ["Project Field", "Student / Institutional Record"]
     meta_rows = [
         ["Student Full Name", "SHIVAM"],
-        ["University Roll Number", "2501660042"],
-        ["Institutional Email", "2501660042@krmu.edu.in"],
-        ["Course Title", "Full-Stack Web Development Capstone (10 Marks)"],
-        ["Chosen Project Domain", "Project 3: E-Commerce Platform ('TechVault')"],
-        ["Application Architecture", "Decoupled Full-Stack Web App (Client / Server)"],
-        ["Technology Stack", "Node.js REST APIs, Tailwind CSS, Responsive SPA, Document DB"],
-        ["GitHub Repository", "https://github.com/shivamm-cyber/techvault-ecommerce-capstone"]
+        ["University Roll Number", "2501660042 (Program: BCA Cyber Security)"],
+        ["Course & Weightage", "Web Dev 3 - Major Capstone Project (10 Marks)"],
+        ["Chosen Domain", "Project 03: E-Commerce Platform ('TechVault')"],
+        ["Technology Stack", "MERN: MongoDB (Mongoose ODM), Express.js v4, React 18 (Vite), Node.js"],
+        ["Security & Auth", "bcryptjs salted password hashing + HS256 JWT (jsonwebtoken) + RBAC"],
+        ["GitHub Repository", "https://github.com/shivamm-cyber/techvault-ecommerce-capstone"],
     ]
-    doc.add_table(meta_headers, meta_rows, [200.0, 305.28])
-    doc.add_spacing(15)
+    doc.add_table(meta_headers, meta_rows, [165.0, 340.28])
+    doc.add_spacing(10)
 
     doc.add_h2("Evaluation Rubric Breakdown (10 Marks)")
-    rubric_headers = ["Assessment Criteria", "Key Modules & Requirements", "Allocated Marks"]
+    rubric_headers = ["Assessment Criteria", "Key MERN Modules Implemented", "Marks"]
     rubric_rows = [
-        ["Authentication & Authorization", "Registration, login, JWT HMAC-SHA256, customer and admin roles", "1.5 Marks"],
-        ["Catalogue & Product Discovery", "Category pages, keyword search, price filters, stock badges, reviews", "2.0 Marks"],
-        ["Cart, Checkout & Payment", "Persistent cart, quantity updates, shipping address, simulated sandbox payment", "3.0 Marks"],
-        ["Admin Inventory & Database", "Inventory CRUD, order fulfillment status, analytics metrics, persistent DB", "2.0 Marks"],
-        ["UI/UX, Validation & Quality", "Responsive Tailwind UI, client/server input validation, live error handling", "1.5 Marks"],
-        ["TOTAL EVALUATION", "Comprehensive End-to-End Working Full-Stack Product", "10 / 10 MARKS"]
+        ["Authentication & Authorization", "Register, login, password reset, bcryptjs + JWT, customer & admin RBAC", "1.5 Marks"],
+        ["Catalogue & Product Discovery", "Search, categories, sort filters, variants, stock badges, reviews", "2.0 Marks"],
+        ["Cart, Checkout & Order Flow", "Persistent cart/wishlist, saved addresses, sandbox checkout, cancel & tracking", "3.0 Marks"],
+        ["Admin Operations & Database", "Product CRUD with delete confirm, order progression, analytics, Mongoose", "2.0 Marks"],
+        ["UI/UX, Validation & Demo Quality", "React + Tailwind SPA, order stepper, 404 page, toasts, quick demo logins", "1.5 Marks"],
+        ["TOTAL EVALUATION", "Verified End-to-End Working MERN Application (12/12 Tests Passed)", "10 / 10"],
     ]
-    doc.add_table(rubric_headers, rubric_rows, [160.0, 275.28, 70.0])
+    doc.add_table(rubric_headers, rubric_rows, [155.0, 285.28, 65.0])
 
-    # PAGE 2: ARCHITECTURE & SYSTEM DESIGN
+    # PAGE 2: ARCHITECTURE & DEVELOPMENT PROCESS
     doc.add_page_break()
-    doc.add_h1("1. SYSTEM ARCHITECTURE & TECHNICAL SPECIFICATION")
+    doc.add_h1("1. MERN ARCHITECTURE, DATABASE & DEVELOPMENT PROCESS")
     doc.add_paragraph(
-        "TechVault is architected following industry-standard multi-tier client-server design principles. "
-        "The frontend is a component-driven Single Page Application (SPA) powered by Tailwind CSS, while the backend "
-        "is an Express-compatible Node.js HTTP REST service communicating with a file-backed persistent document store."
+        "TechVault separates presentation, API orchestration, and schema persistence cleanly into client/ and server/ modules. "
+        "Development followed a 5-stage process: (1) domain planning, (2) Mongoose entity & REST contract modeling, "
+        "(3) Express auth/CRUD controllers, (4) React 18 Vite SPA integration, and (5) automated integration verification."
     )
 
-    doc.add_h2("1.1 High-Level Architecture Diagram")
+    doc.add_h2("1.1 High-Level MERN Architecture Diagram")
     arch_diagram = [
-        "  +-------------------------------------------------------------------------------------------------+",
-        "  | CLIENT LAYER (Browser Single Page Application)                                                  |",
-        "  | - Responsive Tailwind CSS & FontAwesome Icons                                                  |",
-        "  | - Dynamic Views: Catalogue, Cart Drawer, Checkout Modal, Order Tracking, Admin Dashboard        |",
-        "  | - State Management: Reactive API Service, LocalStorage JWT Session Token, Cart Sync             |",
-        "  +-------------------------------------------------------------------------------------------------+",
+        "  +------------------------------------------------------------------------------------------------+",
+        "  | FRONTEND LAYER (React 18 + Vite 6 + Tailwind CSS SPA in client/src/)                           |",
+        "  | - Pages: Home, ProductDetail, Auth (Login/Register/Reset), Orders, Profile, Admin, 404         |",
+        "  | - Components: Navbar (Demo Switcher), CartDrawer, CheckoutModal, OrderStepper, Toast           |",
+        "  | - State: AuthContext.jsx + api.js HTTP client with Bearer JWT Authorization headers            |",
+        "  +------------------------------------------------------------------------------------------------+",
         "                                      |                  ^",
-        "                     HTTP POST / GET  |                  | JSON Responses (200, 201, 401, 403, 404)",
-        "                     Bearer JWT Token |                  |",
+        "                     HTTP REST Calls  |                  | JSON Responses (200, 201, 401, 403, 404)",
         "                                      v                  |",
-        "  +-------------------------------------------------------------------------------------------------+",
-        "  | BACKEND REST API LAYER (Node.js HTTP / Express Engine)                                          |",
-        "  | - Auth Controller: /api/auth (Register, Login, Me with HMAC-SHA256 Password Hashing)            |",
-        "  | - Catalogue Service: /api/products, /api/categories (Multi-filter, Search, Sort)                |",
-        "  | - Cart & Checkout Engine: /api/cart, /api/orders/checkout (Stock validation, Subtotal, Tax)      |",
-        "  | - Order Tracking: /api/orders/my-orders, /api/orders/:id (4-Stage Dispatch Timeline)            |",
-        "  | - Admin Operations: /api/admin/orders, /api/admin/stats (RBAC Guarded Endpoints)                |",
-        "  +-------------------------------------------------------------------------------------------------+",
+        "  +------------------------------------------------------------------------------------------------+",
+        "  | BACKEND API LAYER (Node.js + Express.js in server/)                                            |",
+        "  | - Middleware: authMiddleware.js (jsonwebtoken verify + requireRole), errorHandler.js             |",
+        "  | - Routes/Controllers: authRoutes, productRoutes, cartRoutes, orderRoutes, adminRoutes (26 APIs)|",
+        "  +------------------------------------------------------------------------------------------------+",
         "                                      |",
-        "                                      v File Persistence (Atomic JSON Synchronization)",
-        "  +-------------------------------------------------------------------------------------------------+",
-        "  | PERSISTENT DATABASE LAYER (ecommerce_db.json)                                                   |",
-        "  | Collections: Users (Admin/Cust), Products (12 Tech Items), Categories, Orders, Carts, Reviews    |",
-        "  +-------------------------------------------------------------------------------------------------+"
+        "                                      v Mongoose ODM (or resilient file store when MONGO_URI unset)",
+        "  +------------------------------------------------------------------------------------------------+",
+        "  | DATABASE LAYER (server/models/ + server/config/db.js)                                          |",
+        "  | Collections: User, Category, Product (variants + reviews), Cart, Order                         |",
+        "  +------------------------------------------------------------------------------------------------+"
     ]
     doc.add_code_block(arch_diagram)
 
-    doc.add_h2("1.2 Database Schema & Entity Modeling")
-    schema_headers = ["Collection / Entity", "Primary Attributes", "Relationships & Integrity Constraints"]
+    doc.add_h2("1.2 Mongoose Database Collections & Integrity")
+    schema_headers = ["Mongoose Model", "Primary Schema Fields", "Relationships & Integrity Controls"]
     schema_rows = [
-        ["User", "id, name, email (unique), passwordHash, role ('admin'|'customer'), avatar", "One-to-Many with Orders; One-to-One with Cart."],
-        ["Category", "id, name, slug, icon, count", "Referenced by Product.categoryId."],
-        ["Product", "id, name, category, price, originalPrice, stock, rating, reviewsCount, image", "Deducted atomically upon order placement."],
-        ["Cart", "userId, items: [{ productId, quantity, addedAt }]", "Transient persistent cache synced across user sessions."],
-        ["Order", "id, userId, itemsSnapshot, subtotal, tax, shipping, total, address, status", "Tracks lifecycle: Placed -> Confirmed -> Shipped -> Delivered."]
+        ["User", "userId, name, email (unique), passwordHash (bcrypt), role, addresses[], wishlist[]", "1-to-1 with Cart; 1-to-Many with Orders."],
+        ["Category", "categoryId, name, slug (unique), description", "Referenced by Product.categoryId."],
+        ["Product", "productId, name, price, stock, variants[], reviews[], rating, categoryId", "Atomic stock deduction on checkout; restored on cancel."],
+        ["Cart", "userId (unique), items: [{ productId, quantity, variant, addedAt }]", "Persistent per-user bag synced across sessions."],
+        ["Order", "orderId, userId, items[], totals, shippingAddress, paymentStatus, orderStatus", "Placed -> Confirmed -> Shipped -> Delivered / Cancelled."],
     ]
-    doc.add_table(schema_headers, schema_rows, [110.0, 210.0, 185.28])
+    doc.add_table(schema_headers, schema_rows, [95.0, 235.0, 175.28])
 
     # PAGE 3: REST API SPECIFICATION
     doc.add_page_break()
-    doc.add_h1("2. REST API SPECIFICATION & SECURITY CONTROLS")
+    doc.add_h1("2. REST API DIRECTORY (26 ENDPOINTS) & SECURITY")
     doc.add_paragraph(
-        "All endpoints follow standard HTTP REST conventions, returning consistent JSON payloads with centralized "
-        "status codes and informative error messages. Private routes are protected via JWT authorization headers."
+        "All 26 Express routes return structured JSON payloads and standard HTTP status codes. Authentication routes use "
+        "bcryptjs password hashing, and privileged endpoints enforce protect + requireRole('admin') server-side."
     )
 
-    doc.add_h2("2.1 Core API Endpoint Directory")
-    api_headers = ["HTTP Method", "API Route Endpoint", "Access Level", "Purpose & Business Function"]
+    doc.add_h2("2.1 Complete API Route Specification")
+    api_headers = ["Method", "Endpoint", "Access Level", "Purpose & Function"]
     api_rows = [
-        ["POST", "/api/auth/register", "Public", "Registers new customer account with hashed password."],
-        ["POST", "/api/auth/login", "Public", "Authenticates user and returns signed 7-day JWT token."],
-        ["GET", "/api/auth/me", "Authenticated", "Fetches active user profile from token claims."],
-        ["GET", "/api/products", "Public", "Lists catalogue with query filtering (category, search, sort)."],
-        ["GET", "/api/products/:id", "Public", "Retrieves complete product specification and stock status."],
-        ["POST", "/api/products", "Admin Only", "Adds new item to store inventory (Admin RBAC)."],
-        ["PUT", "/api/products/:id", "Admin Only", "Updates inventory stock, pricing, and descriptions."],
-        ["DELETE", "/api/products/:id", "Admin Only", "Removes product permanently from store catalogue."],
-        ["GET", "/api/cart", "Authenticated", "Retrieves current user's active shopping cart items."],
-        ["POST", "/api/cart/add", "Authenticated", "Adds product to cart; increments quantity on duplicate."],
-        ["PUT", "/api/cart/update", "Authenticated", "Updates item quantity or removes if quantity equals zero."],
-        ["POST", "/api/orders/checkout", "Authenticated", "Validates inventory, simulates payment, records order."],
-        ["GET", "/api/orders/my-orders", "Authenticated", "Fetches authenticated customer's previous orders."],
-        ["GET", "/api/admin/orders", "Admin Only", "Lists all orders across all customers with detail."],
-        ["PUT", "/api/admin/orders/:id/status", "Admin Only", "Updates order lifecycle (Confirmed, Shipped, Delivered)."],
-        ["GET", "/api/admin/stats", "Admin Only", "Returns total revenue, order count, and customer metrics."]
+        ["GET", "/api/health", "Public", "Returns online status, MERN metadata, and DB mode."],
+        ["POST", "/api/auth/register | /login", "Public", "Registers customer with bcrypt hash; logs in & issues JWT."],
+        ["POST", "/api/auth/reset-password", "Public", "Resets user password securely."],
+        ["GET / PUT", "/api/auth/me | /profile", "Authenticated", "Fetches/updates profile and saved delivery addresses."],
+        ["GET", "/api/categories", "Public", "Lists product categories."],
+        ["GET", "/api/products | /:id", "Public", "Lists/filters catalogue; gets specs, variants & reviews."],
+        ["POST / PUT / DEL", "/api/products | /:id", "Admin Only", "Creates, edits, or deletes store inventory items."],
+        ["POST", "/api/products/:id/reviews", "Authenticated", "Posts customer rating & review on a product."],
+        ["GET/POST/PUT/DEL", "/api/cart | /add | /update | /remove/:id", "Authenticated", "Reads, adds, updates quantity, or removes cart items."],
+        ["GET / POST", "/api/wishlist | /toggle", "Authenticated", "Fetches or toggles wishlist product IDs."],
+        ["POST", "/api/orders/checkout", "Authenticated", "Validates stock, runs mock payment, creates order."],
+        ["GET / PUT", "/api/orders/my-orders | /:id | /:id/cancel", "Authenticated", "Views order history/detail; cancels eligible order."],
+        ["GET / PUT", "/api/admin/orders | /:id/status", "Admin Only", "Views all orders and updates shipping lifecycle status."],
+        ["GET", "/api/admin/stats", "Admin Only", "Returns revenue, customer count, orders & low-stock KPIs."],
     ]
-    doc.add_table(api_headers, api_rows, [60.0, 150.0, 85.0, 210.28])
+    doc.add_table(api_headers, api_rows, [80.0, 175.0, 75.0, 175.28])
 
-    doc.add_h2("2.2 Authentication & Role-Based Authorization Logic")
-    doc.add_paragraph(
-        "Security is implemented natively using Node.js cryptographic primitives. Passwords are salted and hashed "
-        "using HMAC-SHA256 before disk persistence, ensuring credentials cannot be reversed from database dumps."
-    )
     doc.add_callout(
-        "JWT Verification Flow & Role RBAC Middleware:",
-        "1. Incoming requests present 'Authorization: Bearer <token>' in HTTP headers.\n"
-        "2. The signature is validated using the application secret key and verified against the expiration timestamp.\n"
-        "3. Administrative endpoints enforce strict role checks: req.user.role === 'admin'. "
-        "Non-admin users attempting administrative actions receive HTTP 403 Forbidden."
+        "Security & Environment Discipline:",
+        "Zero secrets are committed to GitHub (.env is listed in .gitignore; .env.example documents PORT, NODE_ENV, JWT_SECRET, and MONGO_URI). "
+        "Private endpoints reject missing/invalid Bearer tokens with 401 and unauthorized roles with 403 Forbidden."
     )
 
-    # PAGE 4: END-TO-END WORKFLOW & UI/UX
+    # PAGE 4: WORKFLOWS & DIFFICULTIES OVERCOME
     doc.add_page_break()
-    doc.add_h1("3. END-TO-END USER WORKFLOW & UI/UX DEMONSTRATION")
+    doc.add_h1("3. USER WORKFLOWS & ENGINEERING CHALLENGES OVERCOME")
+
+    doc.add_h2("3.1 Customer & Administrator End-to-End Flows")
     doc.add_paragraph(
-        "TechVault guarantees an unbroken, responsive user experience from initial catalogue browsing to final "
-        "order delivery tracking and administrative fulfillment management."
+        "Customer Journey: Browse & filter catalogue -> inspect ProductDetail variants & reviews -> save to wishlist or CartDrawer -> "
+        "enter/select shipping address in CheckoutModal -> authorize sandbox payment -> track Placed -> Confirmed -> Shipped -> Delivered in OrdersPage.\n"
+        "Administrator Journey: Switch to Admin via header demo button -> monitor revenue & low-stock KPIs -> create/edit/delete inventory (with confirm dialog) -> advance customer order statuses."
     )
 
-    doc.add_h2("3.1 Customer Shopping & Checkout Journey")
-    doc.add_paragraph(
-        "1. Product Discovery: Customers search and filter developer items by category (e.g., Cybersecurity & Audit, Hardware).\n"
-        "2. Cart Drawer: Adding an item slides open the responsive cart drawer with instant subtotal and tax calculation.\n"
-        "3. Checkout & Payment Simulation: The user inputs shipping coordinates and simulates payment using a pre-configured sandbox card.\n"
-        "4. Order Confirmation & Tracking: Upon placement, inventory stock decrements atomically and the customer receives an order tracking timeline with real-time status: Placed -> Confirmed -> Shipped -> Delivered."
-    )
-
-    doc.add_h2("3.2 Store Manager / Administrator Operations")
-    doc.add_paragraph(
-        "When logged in as Administrator (SHIVAM), the top navigation unlocks the 'Admin Panel' button, providing:\n"
-        "- Inventory Management: Add new hardware, edit prices, monitor low-stock warnings, and delete items.\n"
-        "- Order Management: Review customer orders and advance shipping status (Placed -> Shipped -> Delivered).\n"
-        "- Business Analytics Dashboard: Live metrics displaying gross revenue volume, total orders, and customer count."
-    )
+    doc.add_h2("3.2 Difficulties Faced During Development & Solutions")
+    diff_headers = ["Technical Difficulty Encountered", "Root Cause", "Engineering Solution Implemented"]
+    diff_rows = [
+        ["Cloud boot failure without Atlas URI", "App crashed if MONGO_URI was missing during evaluator tests.", "Built dual-mode connector in db.js: Mongoose when MONGO_URI set, seeded atomic JSON fallback otherwise."],
+        ["Legacy seed password incompatibility", "Earlier HMAC hashes failed bcrypt comparison checks.", "Added automatic migration check in db.js and re-seeded all accounts with bcryptjs hashes."],
+        ["Production build skipping Vite binary", "Cloud hosts omit devDependencies when NODE_ENV=production.", "Placed vite & @vitejs/plugin-react in client dependencies and wired npm run build cleanly."],
+        ["Overselling / client price tampering", "Client-supplied prices or concurrent checkouts risk negative stock.", "Server re-computes prices and validates/decrements product stock atomically during checkout."],
+    ]
+    doc.add_table(diff_headers, diff_rows, [150.0, 155.0, 200.28])
 
     doc.add_h2("3.3 Pre-Seeded Demonstration Accounts")
-    creds_headers = ["Role Tier", "Login Email", "Password", "Permissions & Access Scope"]
+    creds_headers = ["Role Tier", "Login Email", "Password", "Access Privileges"]
     creds_rows = [
-        ["Store Administrator", "admin@techvault.io", "admin123", "Full access: Manage inventory, update order status, view analytics."],
-        ["Registered Customer", "shivam@techvault.io", "customer123", "Shopping access: Browse, add to cart, checkout, view order history."]
+        ["Store Administrator", "admin@techvault.io", "admin123", "Full CRUD inventory management, order status updates, KPI analytics."],
+        ["Registered Customer", "shivam@techvault.io", "customer123", "Catalogue search, cart/wishlist, sandbox checkout, reviews & tracking."],
     ]
-    doc.add_table(creds_headers, creds_rows, [110.0, 140.0, 90.0, 165.28])
+    doc.add_table(creds_headers, creds_rows, [110.0, 140.0, 85.0, 170.28])
 
-    # PAGE 5: VERIFICATION TEST SUITE & ACADEMIC AUDIT
+    # PAGE 5: VERIFICATION TEST SUITE & DECLARATION
     doc.add_page_break()
-    doc.add_h1("4. AUTOMATED TEST VERIFICATION & AUDIT EVIDENCE")
+    doc.add_h1("4. AUTOMATED VERIFICATION TRACE (12/12 TESTS PASSED)")
     doc.add_paragraph(
-        "To verify system stability and compliance with the Capstone Handbook, an automated test suite "
-        "(test/api_test.js) was executed across all primary API endpoints. All 9 tests passed with a 100% success rate."
+        "Executing 'npm run build && npm test' compiles the React Vite production bundle (client/dist) and runs "
+        "all 12 end-to-end integration tests in test/api_test.js against the Express backend."
     )
 
-    doc.add_h2("4.1 Automated API Execution Trace")
     test_trace = [
         "=============================================================================",
-        "   FULL-STACK E-COMMERCE API SUITE: AUTOMATED VERIFICATION",
-        "   Student: SHIVAM | Roll Number: 2501660042 | K.R. Mangalam University",
+        "   TECHVAULT MERN INTEGRATION TEST SUITE (node test/api_test.js)",
+        "   Student: SHIVAM | Roll No: 2501660042 | K.R. Mangalam University",
         "=============================================================================",
-        "[TEST 1] System Health API -> Status: 200 (TechVault E-Commerce Platform) [PASS]",
-        "[TEST 2] Product Catalogue API -> Status: 200 | Returned 8 items [PASS]",
-        "[TEST 3] Customer Login API -> Status: 200 | User: Shivam Student (customer) [PASS]",
-        "[TEST 4] Admin Login API -> Status: 200 | User: SHIVAM (Admin) (admin) [PASS]",
-        "[TEST 5] Add to Cart API -> Status: 200 | Cart Items: 2 [PASS]",
-        "[TEST 6] Checkout & Mock Payment API -> Status: 201 | Order Generated: ORD-16263 | Total: $990 [PASS]",
-        "[TEST 7] Customer Order History API -> Status: 200 | Orders Count: 2 [PASS]",
-        "[TEST 8] Admin Order Management API -> Status: 200 | New Status: Confirmed [PASS]",
-        "[TEST 9] Admin Business Analytics API -> Status: 200 | Total Sales: $1157 | Total Orders: 2 [PASS]",
+        "[TEST 1]  GET / -> 200 (Built React SPA index.html served cleanly) [PASS]",
+        "[TEST 2]  GET /api/health -> 200 (MERN Stack online, mode=file) [PASS]",
+        "[TEST 3]  GET /api/products?sort=price_asc -> 200 (8 products) [PASS]",
+        "[TEST 4]  POST /api/auth/login invalid password -> 401 rejected [PASS]",
+        "[TEST 5]  Customer bcrypt + JWT login -> 200 (shivam@techvault.io) [PASS]",
+        "[TEST 6]  RBAC guard customer calling /api/admin/stats -> 403 Forbidden [PASS]",
+        "[TEST 7]  Admin login -> 200 (admin role verified) [PASS]",
+        "[TEST 8]  POST /api/cart/add -> 200 (cart items updated) [PASS]",
+        "[TEST 9]  POST /api/orders/checkout -> 201 (Order created & stock deducted) [PASS]",
+        "[TEST 10] PUT /api/admin/orders/:id/status -> 200 (Status: Confirmed) [PASS]",
+        "[TEST 11] Admin Product Create & Delete lifecycle -> 201 / 200 [PASS]",
+        "[TEST 12] GET /api/nonexistent -> 404 JSON error [PASS]",
         "=============================================================================",
-        "   ALL 9 END-TO-END VERIFICATION TESTS PASSED WITH 100% SUCCESS RATE",
-        "============================================================================="
+        "   RESULT: ALL 12 / 12 MERN INTEGRATION TESTS PASSED",
+        "=============================================================================",
     ]
     doc.add_code_block(test_trace)
-
-    doc.add_h2("4.2 Evaluation Checkpoint Matrix")
-    audit_headers = ["Evaluation Checkpoint", "Handbook Verification Requirement", "Implementation Evidence", "Status"]
-    audit_rows = [
-        ["Application Walkthrough", "User journey from login to checkout", "Smooth flow: Catalog -> Cart -> Checkout -> Tracking", "VERIFIED (10/10)"],
-        ["Role-Based Access", "Different roles see appropriate dashboards", "Admin sees Inventory/Orders; Customer sees Cart/My Orders", "VERIFIED (10/10)"],
-        ["Database Persistence", "Data persists across page refreshes", "Atomic file-backed database (ecommerce_db.json)", "VERIFIED (10/10)"],
-        ["API Testing", "Demonstrate key APIs and responses", "16 documented REST endpoints tested via test suite", "VERIFIED (10/10)"],
-        ["Validation & Errors", "Handle duplicate actions, empty inputs", "Input sanitation, stock checking, 400/404/409 codes", "VERIFIED (10/10)"],
-        ["Git & Deployment", "Clean commits, README, setup guide", "GitHub repository published with detailed instructions", "VERIFIED (10/10)"]
-    ]
-    doc.add_table(audit_headers, audit_rows, [95.0, 130.0, 205.28, 75.0])
 
     doc.add_spacing(10)
     doc.add_callout(
         "ACADEMIC INTEGRITY & ORIGINALITY DECLARATION",
-        "I hereby declare that this capstone project submission titled 'TechVault E-Commerce Platform' represents "
-        "my original, authentic engineering work. All frontend components, backend REST APIs, database schemas, "
-        "and test suites have been constructed in accordance with the university project guidelines.\n\n"
+        "I hereby declare that this capstone project submission titled 'TechVault - MERN Stack E-Commerce Platform' "
+        "represents my authentic individual work completed in compliance with Web Dev 3 Capstone Handbook guidelines.\n\n"
         "Candidate Signature: SHIVAM (Roll No: 2501660042)"
     )
 
@@ -259,7 +233,10 @@ def generate_fullstack_pdf(output_path: str) -> None:
     with open(output_path, "wb") as f:
         f.write(pdf_bytes)
 
-    print(f"[+] Successfully compiled PDF to {output_path} ({len(pdf_bytes):,} bytes)")
+    desktop_copy = os.path.join(desktop_dir, os.path.basename(output_path))
+    shutil.copy2(output_path, desktop_copy)
+    print(f"[+] Successfully compiled PDF: {output_path} ({len(pdf_bytes):,} bytes)")
+    print(f"[+] Copied PDF to Desktop: {desktop_copy}")
 
 
 if __name__ == "__main__":

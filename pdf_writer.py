@@ -167,11 +167,39 @@ class ProfessionalPDFDocument:
 
         self.cursor_y -= 4
 
+    @staticmethod
+    def _wrap_text(text: str, max_chars: int) -> List[str]:
+        max_chars = max(10, max_chars)
+        lines: List[str] = []
+        for raw_para in str(text).split("\n"):
+            words = raw_para.split(" ")
+            cur_line: List[str] = []
+            cur_len = 0
+            for w in words:
+                if cur_len + len(w) + (1 if cur_line else 0) <= max_chars:
+                    cur_line.append(w)
+                    cur_len += len(w) + (1 if len(cur_line) > 1 else 0)
+                else:
+                    if cur_line:
+                        lines.append(" ".join(cur_line))
+                    while len(w) > max_chars:
+                        lines.append(w[:max_chars])
+                        w = w[max_chars:]
+                    cur_line = [w] if w else []
+                    cur_len = len(w)
+            if cur_line:
+                lines.append(" ".join(cur_line))
+            elif raw_para == "":
+                lines.append("")
+        return lines or [""]
+
     def add_callout(self, title: str, text: str) -> None:
-        """Callout highlight box with left accent border."""
-        self.check_space(50)
+        """Callout highlight box with auto-wrapped multi-line body and left accent border."""
+        wrapped = self._wrap_text(text, int((self.printable_width - 24) / (8.5 * 0.50)))
+        line_h = 11.5
+        box_height = 24.0 + len(wrapped) * line_h
+        self.check_space(box_height + 10)
         c = self.current_canvas()
-        box_height = 42
         y_box = self.cursor_y - box_height
 
         # Light blue background
@@ -182,56 +210,75 @@ class ProfessionalPDFDocument:
         c.set_fill_color(0.12, 0.42, 0.75)
         c.draw_rect(self.margin_left, y_box, 4.0, box_height, fill=True, stroke=False)
 
-        # Title and text
-        c.draw_text(title, self.margin_left + 12, y_box + 26, font="/F2", size=9.5, r=0.10, g=0.30, b=0.60)
-        c.draw_text(text, self.margin_left + 12, y_box + 12, font="/F1", size=8.5, r=0.20, g=0.25, b=0.30)
+        # Title and wrapped lines
+        c.draw_text(title, self.margin_left + 12, self.cursor_y - 14, font="/F2", size=9.5, r=0.10, g=0.30, b=0.60)
+        y_line = self.cursor_y - 27
+        for line in wrapped:
+            c.draw_text(line, self.margin_left + 12, y_line, font="/F1", size=8.5, r=0.20, g=0.25, b=0.30)
+            y_line -= line_h
         self.cursor_y = y_box - 8
 
     def add_table(self, headers: List[str], rows: List[List[str]], col_widths: List[float]) -> None:
-        """Renders professional grid table with striped rows."""
-        row_height = 16.0
-        total_height = (len(rows) + 1) * row_height + 10
-        self.check_space(min(total_height, 60))
+        """Renders professional grid table with automatic multi-line cell wrapping."""
+        hdr_height = 17.0
+        line_h = 10.2
+        self.check_space(hdr_height + 24)
 
         c = self.current_canvas()
-        y_curr = self.cursor_y - row_height
+        y_curr = self.cursor_y - hdr_height
 
         # Header background
         c.set_fill_color(0.15, 0.25, 0.38)
-        c.draw_rect(self.margin_left, y_curr, self.printable_width, row_height, fill=True, stroke=False)
+        c.draw_rect(self.margin_left, y_curr, self.printable_width, hdr_height, fill=True, stroke=False)
 
         # Header text
         x_curr = self.margin_left
-        for idx, (h, w) in enumerate(zip(headers, col_widths)):
-            c.draw_text(h, x_curr + 4, y_curr + 4, font="/F2", size=8.0, r=1.0, g=1.0, b=1.0)
+        for h, w in zip(headers, col_widths):
+            c.draw_text(h, x_curr + 4, y_curr + 5, font="/F2", size=8.0, r=1.0, g=1.0, b=1.0)
             x_curr += w
-
-        y_curr -= row_height
 
         # Rows
         for r_idx, row in enumerate(rows):
-            if y_curr < self.margin_bottom + 15:
+            wrapped_cells = [
+                self._wrap_text(str(cell_text), int((w - 8) / 4.2))
+                for cell_text, w in zip(row, col_widths)
+            ]
+            max_lines = max(len(lines) for lines in wrapped_cells)
+            row_h = max(16.0, max_lines * line_h + 6.0)
+
+            if y_curr - row_h < self.margin_bottom + 15:
                 self._new_page()
                 c = self.current_canvas()
-                y_curr = self.page_height - self.margin_top - row_height
+                y_curr = self.page_height - self.margin_top - hdr_height
+                c.set_fill_color(0.15, 0.25, 0.38)
+                c.draw_rect(self.margin_left, y_curr, self.printable_width, hdr_height, fill=True, stroke=False)
+                x_hdr = self.margin_left
+                for h, w in zip(headers, col_widths):
+                    c.draw_text(h, x_hdr + 4, y_curr + 5, font="/F2", size=8.0, r=1.0, g=1.0, b=1.0)
+                    x_hdr += w
+
+            y_row_bottom = y_curr - row_h
 
             # Alternate row background
             if r_idx % 2 == 1:
                 c.set_fill_color(0.96, 0.97, 0.98)
-                c.draw_rect(self.margin_left, y_curr, self.printable_width, row_height, fill=True, stroke=False)
+                c.draw_rect(self.margin_left, y_row_bottom, self.printable_width, row_h, fill=True, stroke=False)
 
             # Row border line
             c.set_stroke_color(0.85, 0.88, 0.90)
             c.set_line_width(0.5)
-            c.draw_line(self.margin_left, y_curr, self.margin_left + self.printable_width, y_curr)
+            c.draw_line(self.margin_left, y_row_bottom, self.margin_left + self.printable_width, y_row_bottom)
 
-            # Cell text
+            # Wrapped cell text
             x_curr = self.margin_left
-            for cell_text, w in zip(row, col_widths):
-                c.draw_text(str(cell_text), x_curr + 4, y_curr + 4, font="/F1", size=8.0, r=0.15, g=0.15, b=0.15)
+            for cell_lines, w in zip(wrapped_cells, col_widths):
+                y_txt = y_curr - 11.0
+                for cline in cell_lines:
+                    c.draw_text(cline, x_curr + 4, y_txt, font="/F1", size=7.8, r=0.15, g=0.15, b=0.15)
+                    y_txt -= line_h
                 x_curr += w
 
-            y_curr -= row_height
+            y_curr = y_row_bottom
 
         self.cursor_y = y_curr - 8
 
@@ -272,7 +319,7 @@ class ProfessionalPDFDocument:
                 page.set_stroke_color(0.80, 0.85, 0.90)
                 page.set_line_width(0.5)
                 page.draw_line(self.margin_left, self.page_height - 35, self.page_width - self.margin_right, self.page_height - 35)
-                page.draw_text("CAPSTONE ALGORITHM LAB: INTELLIGENT COURIER PLANNING SYSTEM (ICPS)",
+                page.draw_text(self.title.upper(),
                                self.margin_left, self.page_height - 30, font="/F3", size=7.5, r=0.45, g=0.50, b=0.55)
                 page.draw_text("K.R. MANGALAM UNIVERSITY",
                                self.page_width - self.margin_right - 110, self.page_height - 30, font="/F2", size=7.5, r=0.35, g=0.45, b=0.60)
@@ -281,7 +328,7 @@ class ProfessionalPDFDocument:
             page.set_stroke_color(0.80, 0.85, 0.90)
             page.set_line_width(0.5)
             page.draw_line(self.margin_left, 35, self.page_width - self.margin_right, 35)
-            page.draw_text(f"Student: {self.author}  |  Roll No: {self.roll_no}  |  Course: CSE Algorithms Capstone",
+            page.draw_text(f"Student: {self.author}  |  Roll No: {self.roll_no}  |  {self.subject}",
                            self.margin_left, 24, font="/F1", size=7.5, r=0.45, g=0.50, b=0.55)
             page.draw_text(f"Page {p_idx} of {num_pages}",
                            self.page_width - self.margin_right - 50, 24, font="/F2", size=8.0, r=0.20, g=0.35, b=0.55)

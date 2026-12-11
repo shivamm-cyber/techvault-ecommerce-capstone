@@ -1,129 +1,134 @@
 /**
- * =============================================================================
- * FULL-STACK CAPSTONE: E-COMMERCE PLATFORM (TECHVAULT)
- * Student Name: SHIVAM | Roll Number: 2501660042
- * Institution: School of Engineering & Technology, K.R. Mangalam University
- * =============================================================================
- * Module: test/api_test.js
- * Automated End-to-End API Integration & Verification Test Suite
- * =============================================================================
+ * TechVault MERN Full-Stack Automated Integration Test Suite
+ * Student: SHIVAM (Roll No: 2501660042)
  */
 
+const assert = require('assert');
 const http = require('http');
-const path = require('path');
 const fs = require('fs');
+const path = require('path');
+const { startServer } = require('../server/server');
 
-const PORT = 5055;
-process.env.PORT = PORT;
+const TEST_PORT = 5055;
+const DB_PATH = path.join(__dirname, '..', 'server', 'data', 'ecommerce_db.json');
 
-// Start server on test port
-const server = require('../server/server.js');
-
-function req(method, path, body = null, token = null) {
+function req(method, urlPath, body = null, token = null) {
   return new Promise((resolve, reject) => {
     const headers = { 'Content-Type': 'application/json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-
-    const opts = {
-      hostname: 'localhost',
-      port: PORT,
-      path,
-      method,
-      headers
-    };
-
-    const clientReq = http.request(opts, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const r = http.request({ hostname: '127.0.0.1', port: TEST_PORT, path: urlPath, method, headers }, (res) => {
+      let raw = '';
+      res.on('data', (c) => (raw += c));
       res.on('end', () => {
         try {
-          resolve({ status: res.statusCode, body: JSON.parse(data) });
-        } catch (e) {
-          resolve({ status: res.statusCode, raw: data });
+          resolve({ status: res.statusCode, body: JSON.parse(raw) });
+        } catch {
+          resolve({ status: res.statusCode, raw });
         }
       });
     });
-
-    clientReq.on('error', err => reject(err));
-    if (body) clientReq.write(JSON.stringify(body));
-    clientReq.end();
+    r.on('error', reject);
+    if (body) r.write(JSON.stringify(body));
+    r.end();
   });
 }
 
 async function runTests() {
-  console.log('\n=============================================================================');
-  console.log('   FULL-STACK E-COMMERCE API SUITE: AUTOMATED VERIFICATION');
-  console.log('   Student: SHIVAM | Roll Number: 2501660042 | K.R. Mangalam University');
-  console.log('=============================================================================\n');
-
-  const traceLines = [];
-  function log(msg) {
-    console.log(msg);
-    traceLines.push(msg);
-  }
+  const dbSnapshot = fs.existsSync(DB_PATH) ? fs.readFileSync(DB_PATH, 'utf-8') : null;
+  const server = await startServer(TEST_PORT);
+  const trace = [];
+  const log = (line) => {
+    console.log(line);
+    trace.push(line);
+  };
 
   try {
-    // 1. Health check
+    const spa = await req('GET', '/');
+    assert.strictEqual(spa.status, 200);
+    assert.ok(String(spa.raw || '').includes('<div id="root">'));
+    log('[TEST 1] GET / -> 200 (Built React SPA index.html served cleanly) [PASS]');
+
     const health = await req('GET', '/api/health');
-    log(`[TEST 1] System Health API -> Status: ${health.status} (${health.body.project}) [PASS]`);
+    assert.strictEqual(health.status, 200);
+    assert.strictEqual(health.body.status, 'online');
+    log(`[TEST 2] GET /api/health -> 200 (${health.body.stack}, mode=${health.body.databaseMode}) [PASS]`);
 
-    // 2. Fetch Products
-    const prods = await req('GET', '/api/products');
-    log(`[TEST 2] Product Catalogue API -> Status: ${prods.status} | Returned ${prods.body.count} items [PASS]`);
+    const prods = await req('GET', '/api/products?sort=price_asc');
+    assert.strictEqual(prods.status, 200);
+    assert.ok(prods.body.count >= 8);
+    log(`[TEST 3] GET /api/products -> 200 (${prods.body.count} products) [PASS]`);
 
-    // 3. Customer Authentication
+    const badLogin = await req('POST', '/api/auth/login', { email: 'shivam@techvault.io', password: 'wrong' });
+    assert.strictEqual(badLogin.status, 401);
+    log('[TEST 4] POST /api/auth/login invalid password -> 401 rejected [PASS]');
+
     const custLogin = await req('POST', '/api/auth/login', { email: 'shivam@techvault.io', password: 'customer123' });
+    assert.strictEqual(custLogin.status, 200);
     const custToken = custLogin.body.token;
-    log(`[TEST 3] Customer Login API -> Status: ${custLogin.status} | User: ${custLogin.body.user.name} (${custLogin.body.user.role}) [PASS]`);
+    log(`[TEST 5] Customer bcrypt + JWT login -> 200 (${custLogin.body.user.email}) [PASS]`);
 
-    // 4. Admin Authentication
+    const blockedAdmin = await req('GET', '/api/admin/stats', null, custToken);
+    assert.strictEqual(blockedAdmin.status, 403);
+    log('[TEST 6] RBAC guard customer calling /api/admin/stats -> 403 Forbidden [PASS]');
+
     const adminLogin = await req('POST', '/api/auth/login', { email: 'admin@techvault.io', password: 'admin123' });
+    assert.strictEqual(adminLogin.status, 200);
     const adminToken = adminLogin.body.token;
-    log(`[TEST 4] Admin Login API -> Status: ${adminLogin.status} | User: ${adminLogin.body.user.name} (${adminLogin.body.user.role}) [PASS]`);
+    log(`[TEST 7] Admin login -> 200 (${adminLogin.body.user.role}) [PASS]`);
 
-    // 5. Cart Operations
-    const addCart = await req('POST', '/api/cart/add', { productId: 'prod-01', quantity: 1 }, custToken);
-    log(`[TEST 5] Add to Cart API -> Status: ${addCart.status} | Cart Items: ${addCart.body.cart.length} [PASS]`);
+    const cartAdd = await req('POST', '/api/cart/add', { productId: 'prod-01', quantity: 1 }, custToken);
+    assert.strictEqual(cartAdd.status, 200);
+    assert.ok(cartAdd.body.cart.length >= 1);
+    log(`[TEST 8] POST /api/cart/add -> 200 (cart items=${cartAdd.body.cart.length}) [PASS]`);
 
-    // 6. Checkout & Order Placement
     const checkout = await req('POST', '/api/orders/checkout', {
       address: {
         fullName: 'Shivam Student',
         phone: '+91 98765 43210',
-        addressLine: 'K.R. Mangalam University Campus',
+        addressLine: 'SOET Block C, KRMU',
         city: 'Gurugram',
         postalCode: '122103'
       },
-      paymentMethod: 'Test Card (Simulation Approved)'
+      paymentMethod: 'Mock Sandbox Card (Visa **** 4242)'
     }, custToken);
-    const newOrderId = checkout.body.order.id;
-    log(`[TEST 6] Checkout & Mock Payment API -> Status: ${checkout.status} | Order Generated: ${newOrderId} | Total: $${checkout.body.order.total} [PASS]`);
+    assert.strictEqual(checkout.status, 201);
+    const orderId = checkout.body.order.id;
+    log(`[TEST 9] POST /api/orders/checkout -> 201 (Order ${orderId}, $${checkout.body.order.total}) [PASS]`);
 
-    // 7. Customer Order History
-    const myOrders = await req('GET', '/api/orders/my-orders', null, custToken);
-    log(`[TEST 7] Customer Order History API -> Status: ${myOrders.status} | Orders Count: ${myOrders.body.count} [PASS]`);
+    const statusUpd = await req('PUT', `/api/admin/orders/${orderId}/status`, { status: 'Confirmed' }, adminToken);
+    assert.strictEqual(statusUpd.status, 200);
+    assert.strictEqual(statusUpd.body.order.orderStatus, 'Confirmed');
+    log(`[TEST 10] PUT /api/admin/orders/${orderId}/status -> Confirmed [PASS]`);
 
-    // 8. Admin Update Order Status
-    const updateOrder = await req('PUT', `/api/admin/orders/${newOrderId}/status`, { status: 'Confirmed' }, adminToken);
-    log(`[TEST 8] Admin Order Management API -> Status: ${updateOrder.status} | New Status: ${updateOrder.body.order.orderStatus} [PASS]`);
+    const createdProd = await req('POST', '/api/products', {
+      name: 'Test Probe Unit',
+      categoryId: 'cat-1',
+      price: 55,
+      stock: 5,
+      description: 'Automated test hardware unit'
+    }, adminToken);
+    assert.strictEqual(createdProd.status, 201);
+    const deletedProd = await req('DELETE', `/api/products/${createdProd.body.product.id}`, null, adminToken);
+    assert.strictEqual(deletedProd.status, 200);
+    log('[TEST 11] Admin Product Create & Delete lifecycle -> 201 / 200 [PASS]');
 
-    // 9. Admin Business Analytics
-    const stats = await req('GET', '/api/admin/stats', null, adminToken);
-    log(`[TEST 9] Admin Business Analytics API -> Status: ${stats.status} | Total Sales: $${stats.body.stats.totalSales} | Total Orders: ${stats.body.stats.totalOrders} [PASS]`);
+    const missingApi = await req('GET', '/api/nonexistent');
+    assert.strictEqual(missingApi.status, 404);
+    log('[TEST 12] GET /api/nonexistent -> 404 JSON error [PASS]');
 
-    log('\n=============================================================================');
-    log('   ALL 9 END-TO-END VERIFICATION TESTS PASSED WITH 100% SUCCESS RATE');
-    log('=============================================================================\n');
-
-    fs.writeFileSync(path.join(__dirname, '..', 'test_execution_trace.txt'), traceLines.join('\n'), 'utf-8');
-
-  } catch (err) {
-    console.error('Test suite failed:', err);
+    fs.writeFileSync(path.join(__dirname, '..', 'test_execution_trace.txt'), trace.join('\n') + '\n', 'utf-8');
+    console.log('\nALL 12/12 MERN INTEGRATION TESTS PASSED!');
   } finally {
     server.close();
-    process.exit(0);
+    if (dbSnapshot !== null) {
+      fs.writeFileSync(DB_PATH, dbSnapshot, 'utf-8');
+    } else if (fs.existsSync(DB_PATH)) {
+      fs.unlinkSync(DB_PATH);
+    }
   }
 }
 
-// Give server time to bind
-setTimeout(runTests, 500);
+runTests().catch((err) => {
+  console.error('[TEST FAILURE]', err);
+  process.exit(1);
+});

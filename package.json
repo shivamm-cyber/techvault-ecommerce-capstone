@@ -1,29 +1,32 @@
 {
   "name": "techvault-ecommerce-capstone",
-  "version": "1.0.0",
-  "description": "Full-Stack E-Commerce Platform Capstone Project by SHIVAM (2501660042) for K.R. Mangalam University",
+  "version": "2.0.0",
+  "description": "MERN Stack E-Commerce Platform Capstone Project (MongoDB, Express.js, React.js, Node.js) by SHIVAM (2501660042)",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
     "dev": "node server/server.js",
+    "build": "npm --prefix client install --include=dev && npm --prefix client run build",
     "test": "node test/api_test.js"
   },
   "keywords": [
+    "mern",
     "capstone",
     "ecommerce",
-    "fullstack",
-    "nodejs",
+    "mongodb",
     "express",
-    "jwt",
-    "rbac",
-    "rest-api"
+    "react",
+    "nodejs",
+    "jwt"
   ],
   "author": "SHIVAM (Roll No: 2501660042) <2501660042@krmu.edu.in>",
   "license": "ISC",
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "bcryptjs": "^2.4.3"
+    "mongoose": "^8.9.5"
   }
 }
